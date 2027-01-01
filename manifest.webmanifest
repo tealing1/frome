@@ -1,0 +1,12 @@
+{
+  "name": "frome — a browser for TON",
+  "short_name": "frome",
+  "description": "A browser for the TON ecosystem: .ton domains, a dApp catalog and a built-in wallet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080c11",
+  "theme_color": "#080c11",
+  "lang": "en",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
