@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta
+      name="description"
+      content="frome — a browser for the TON ecosystem: .ton domains, a dApp catalog and a built-in wallet with TON Connect."
+    />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>frome — a browser for TON</title>
+    <script src="https://telegram.org/js/telegram-web-app.js" async></script>
+    <script>
+      /* frome boot watchdog — ES5 on purpose, must run even on old engines.
+         Turns a silent black screen into a readable report. */
+      (function () {
+        var errs = [];
+        var shown = false;
+        function esc(s) {
+          return String(s).replace(/[&<>]/g, function (c) {
+            return c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;";
+          });
+        }
+        function panel(title, detail) {
+          if (shown || !document.body) return;
+          shown = true;
+          var box = document.createElement("div");
+          box.id = "frome-boot-error";
+          box.style.cssText =
+            "position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#0a0a0c;" +
+            "color:#f5f5f7;padding:20px 18px;overflow:auto;-webkit-overflow-scrolling:touch;" +
+            "font:13px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;" +
+            "-webkit-text-size-adjust:100%";
+          box.innerHTML =
+            '<div style="max-width:560px;margin:0 auto">' +
+            '<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6fb5ff;margin-bottom:8px">frome</div>' +
+            '<h1 style="font-size:19px;line-height:1.3;margin:0 0 10px;font-weight:600">The interface did not start</h1>' +
+            '<p style="margin:0 0 14px;color:#9a9aa0">' + esc(title) + "</p>" +
+            '<pre style="white-space:pre-wrap;word-break:break-word;background:#141418;border:1px solid #24242b;' +
+            'border-radius:12px;padding:12px;margin:0 0 14px;font-size:11px;line-height:1.5;color:#ffa8a8">' +
+            esc(detail) +
+            "</pre>" +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">' +
+            '<button id="frome-boot-retry" style="flex:1 1 auto;min-height:44px;border:0;border-radius:12px;' +
+            'background:#0a84ff;color:#fff;font-size:15px;font-weight:600">Reload</button>' +
+            '<button id="frome-boot-reset" style="flex:1 1 auto;min-height:44px;border:0;border-radius:12px;' +
+            'background:#232329;color:#f5f5f7;font-size:15px;font-weight:600">Clear data</button>' +
+            "</div>" +
+            '<p style="margin:0 0 6px;color:#6e6e76;font-size:12px">Send this line if you report the problem:</p>' +
+            '<pre style="white-space:pre-wrap;word-break:break-word;background:#141418;border-radius:12px;' +
+            'padding:12px;margin:0;font-size:11px;color:#8e8e96">' +
+            esc(
+              "ua: " + navigator.userAgent + "\n" +
+              "url: " + location.href + "\n" +
+              "time: " + new Date().toISOString()
+            ) +
+            "</pre></div>";
+          document.body.appendChild(box);
+          var retry = document.getElementById("frome-boot-retry");
+          var reset = document.getElementById("frome-boot-reset");
+          if (retry) retry.onclick = function () { location.reload(); };
+          if (reset)
+            reset.onclick = function () {
+              try {
+                localStorage.removeItem("frome.browser.v2");
+                localStorage.removeItem("frome.browser.v1");
+                localStorage.removeItem("frome.settings.v1");
+              } catch (e) {}
+              location.reload();
+            };
+        }
+        function report(title) {
+          panel(title, errs.length ? errs.join("\n") : "no script error was captured");
+        }
+        window.addEventListener(
+          "error",
+          function (e) {
+            if (!e) return;
+            var where = e.filename ? " @ " + e.filename + ":" + (e.lineno || 0) : "";
+            errs.push(String((e.message || (e.error && e.error.message) || "script error")) + where);
+            report("A script error stopped the app from rendering.");
+          },
+          true
+        );
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e && e.reason;
+          errs.push("promise: " + String((r && r.message) || r || "unknown"));
+          report("A promise rejected while starting up.");
+        });
+        var started = Date.now();
+        var timer = setInterval(function () {
+          var root = document.getElementById("root");
+          if (root && root.childElementCount > 0) {
+            clearInterval(timer);
+            return;
+          }
+          if (Date.now() - started > 8000) {
+            clearInterval(timer);
+            report("The page loaded but nothing appeared in 8 seconds. Probably an old browser or a blocked script.");
+          }
+        }, 400);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a7339470a91a3e9b',t:'MTc5ODgyODA2NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a7339470a91a3e9b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
