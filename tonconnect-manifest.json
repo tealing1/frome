@@ -1,7 +1,5 @@
 {
   "url": "https://tealing1.github.io/frome/",
   "name": "frome — a browser for TON",
-  "iconUrl": "https://tealing1.github.io/frome/icon.svg",
-  "termsOfUseUrl": "https://github.github.io/frome/#terms",
-  "privacyPolicyUrl": "https://github.github.io/frome/#privacy"
+  "iconUrl": "https://tealing1.github.io/frome/icon.svg"
 }
